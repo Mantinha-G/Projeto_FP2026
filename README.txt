@@ -3,7 +3,7 @@
 Este ficheiro tem a identificação do grupo e instruções e informações
 necessárias para os utilizadores testarem e avaliarem o trabalho.
 
-GRUPO: ...  (Preenche aqui o nome do grupo (tipo P17X))
+GRUPO: P13H
 
 
 ## Informações Gerais (NÃO ALTERAR)
