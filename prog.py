@@ -23,18 +23,43 @@ def main():
 
 
 def search_engine(livros):
-    print(
-        "Seguintes Opções de filtração(escolha o numero no inicio da opção para a escolher):\n"
-        "1-Filtrar Alfabeticamente\n"
-        "2-Filtrar por Autor\n"
-        "3-Filtrar por genero\n"
-        "4-Filtrar por preço\n"
-        "5-Filtrar por quantidade"
-    )
-    opção=input("Opção escolhida-->")
+    while True:
+        print(
+            "Seguintes Opções de filtração(escolha o numero no inicio da opção para a escolher):\n"
+            "1-Filtrar Alfabeticamente\n"
+            "2-Filtrar por Autor\n"
+            "3-Filtrar por genero\n"
+            "4-Filtrar por preço\n"
+            "5-Filtrar por quantidade"
+        )
+        opção=input("Opção escolhida-->")
 
-def filtrar_Alfabetiamente():
-    # Exemplo de alfabeto (caso precise de definir)
+        if opção not in {"1", "2", "3", "4", "5", "c", "C"}:
+            print("Opção inválida, tente novamente")
+        else:
+            break
+    
+    if opção.lower()=="c":
+        adicionar_carrinho("Vazio")
+
+    elif opção=="1":
+        filtrar_alfabetiamente()
+
+    elif opção=="2":
+        filtrar_autor()
+    
+    elif opção=="3":
+        filtrar_genero()
+    
+    elif opção=="4":
+        filtrar_preço()
+
+    else:
+        filtrar_quantidade()
+
+
+def filtrar_alfabetiamente():
+    #Exemplo de alfabeto (caso precise de definir)
     alfabeto = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"]
 
     while True:
@@ -57,19 +82,19 @@ def filtrar_Alfabetiamente():
             letra1=input("Letra do inicio do limite-->")
             letra2=input("Letra do fim do limite-->")
         
-            # Correção da condição: verificar se ambas estão no alfabeto
+            #Correção da condição: verificar se ambas estão no alfabeto
             if letra1 in alfabeto and letra2 in alfabeto:
                 print(f"A filtrar entre {letra1} e {letra2}...")
                 
-                # Exemplo de como percorrer o intervalo no alfabeto
+                #Exemplo de como percorrer o intervalo no alfabeto
                 id1=alfabeto.index(letra1)
                 id2=alfabeto.index(letra2)
                 
-                # Garantir que a ordem está correta
+                #Garantir que a ordem está correta
                 if idx1<=idx2:
                     letras_validas=alfabeto[id1:id2+1]
                     for letra in letras_validas:
-                        print(letra) # Aqui coloca a lógica para procurar os títulos
+                        print(letra) #Aqui coloca a lógica para procurar os títulos
                     break
                 else:
                     print("A primeira letra tem de vir antes da segunda. Tente novamente")
@@ -77,9 +102,10 @@ def filtrar_Alfabetiamente():
                 print("As letras desejadas não são letras, por favor selecione uma opção válida")
             
     else:
-
-
-
+        while True:
+            print("Selecionou: 2-Titulos que começam com a letra x\n")
+            letra1=input("Letra inicial do titulo-->")
+            letra1=letra1.upper()
 
 
 
