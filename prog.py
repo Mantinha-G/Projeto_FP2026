@@ -3,8 +3,10 @@ import random
 import sys
 from pathlib import Path
 
+print("Bem vindo à livraria de tterminal\nA qualquer e dado momento da experiencia pode optar por ver o seu carrinho escrevendo a letra C no terminal\n")
 
 def main():
+    carro=["Vazio"]
     livros=abrir_separar()
 
     print("Total de livros carregados:", len(livros))
@@ -29,7 +31,69 @@ def search_engine(livros):
         "4-Filtrar por preço\n"
         "5-Filtrar por quantidade"
     )
-    print()
+    opção=input("Opção escolhida-->")
+
+def filtrar_Alfabetiamente():
+    # Exemplo de alfabeto (caso precise de definir)
+    alfabeto = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"]
+
+    while True:
+        print("Selecionou: 1-Filtrar Alfabeticamente\nDe entre este filtro tem as seguintes opções(todo o x e y é exemplo de letra):")
+        print("1-Titulos da letra x à y\n2-Titulos que começam com a letra x")
+
+        opção = input("Opção escolhida-->")
+        
+        if opção not in {"1", "2", "c", "C"}:
+            print("Opção inválida, tente novamente")
+        else:
+            break
+
+    if opção.lower()=="c":
+        adicionar_carrinho("Vazio")
+
+    elif opção=="1":
+        while True:
+            print("Selecionou: 1-Titulos da letra x à y\n")
+            letra1=input("Letra do inicio do limite-->")
+            letra2=input("Letra do fim do limite-->")
+        
+            # Correção da condição: verificar se ambas estão no alfabeto
+            if letra1 in alfabeto and letra2 in alfabeto:
+                print(f"A filtrar entre {letra1} e {letra2}...")
+                
+                # Exemplo de como percorrer o intervalo no alfabeto
+                id1=alfabeto.index(letra1)
+                id2=alfabeto.index(letra2)
+                
+                # Garantir que a ordem está correta
+                if idx1<=idx2:
+                    letras_validas=alfabeto[id1:id2+1]
+                    for letra in letras_validas:
+                        print(letra) # Aqui coloca a lógica para procurar os títulos
+                    break
+                else:
+                    print("A primeira letra tem de vir antes da segunda. Tente novamente")
+            else:
+                print("As letras desejadas não são letras, por favor selecione uma opção válida")
+            
+    else:
+
+
+
+
+
+
+def adicionar_carrinho(x):
+    if "Vazio" in carro:
+        carro.remove("Vazio")
+
+    carro.append(x)
+    
+    for y in carro:
+        print(f"{y}\n")
+    
+    return carro
+
 
 
 def abrir_separar():
