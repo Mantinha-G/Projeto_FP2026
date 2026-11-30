@@ -2,6 +2,7 @@
 import random
 import sys
 from pathlib import Path
+import unicodedata
 
 print("Bem vindo à livraria de tterminal\nA qualquer e dado momento da experiencia pode optar por ver o seu carrinho escrevendo a letra C no terminal\n")
 
@@ -46,20 +47,177 @@ def search_engine(livros):
         filtrar_alfabetiamente()
 
     elif opção=="2":
-        filtrar_autor()
+        filtrar_autor(livros)
     
     elif opção=="3":
-        filtrar_genero()
+        filtrar_genero(livros)
     
     elif opção=="4":
-        filtrar_preço()
+        filtrar_preço(livros)
 
     else:
         filtrar_quantidade()
 
+def tirar_acentos(texto):
+    #passa para minusculas e tira os acentos para comparar "joao" com "João"
+    texto=unicodedata.normalize("NFD", texto.lower())
+    return "".join(c for c in texto if unicodedata.category(c)!="Mn")
+
+
+def filtrar_autor(livros):
+    print("Selecionou: 2-Filtrar por Autor\n")
+
+    while True:
+        pesquisa=input("Nome do autor ou parte do nome-->").strip()
+
+        #opção de ver o carrinho
+        if pesquisa.lower()=="c":
+            adicionar_carrinho("Vazio")
+            return
+
+        #ignora se nao escreveu nada
+        if not pesquisa:
+            print("Não escreveu nada, tente novamente")
+            continue
+
+        encontrados={}
+
+        #procura os livros cujo autor contem o texto escrito
+        for codigo, dados in livros.items():
+            if tirar_acentos(pesquisa) in tirar_acentos(dados["autor"]):
+                encontrados[codigo]=dados
+
+        if not encontrados:
+            print(f"Nenhum livro encontrado para '{pesquisa}', tente novamente\n")
+            continue
+
+        #mostra os livros encontrados
+        print(f"\n{'Código':<8}{'Título':<32}{'Autor':<22}{'Género':<15}{'Preço':>8}{'Qtd':>6}")
+        print("-"*91)
+
+        for codigo, dados in encontrados.items():
+            print(f"{codigo:<8}{dados['titulo'][:30]:<32}{dados['autor'][:20]:<22}{dados['genero'][:13]:<15}{dados['preco']:>7.2f}€{dados['quantidade']:>6}")
+
+        print(f"\n{len(encontrados)} livro(s) encontrado(s)\n")
+        return encontrados
+
+def filtrar_genero(livros):
+    print("Selecionou: 3-Filtrar por genero\n")
+
+    #lista dos generos que existem no ficheiro, sem repetir
+    generos=[]
+
+    for dados in livros.values():
+        if dados["genero"] not in generos:
+            generos.append(dados["genero"])
+
+    generos.sort()
+
+    while True:
+        print("Generos disponiveis:")
+
+        for genero in generos:
+            print(f"-{genero}")
+
+        pesquisa=input("Genero ou parte do nome do genero-->").strip()
+
+        #opção de ver o carrinho
+        if pesquisa.lower()=="c":
+            adicionar_carrinho("Vazio")
+            return
+
+        #ignora se nao escreveu nada
+        if not pesquisa:
+            print("Não escreveu nada, tente novamente\n")
+            continue
+
+        encontrados={}
+
+        #procura os livros cujo genero contem o texto escrito
+        for codigo, dados in livros.items():
+            if tirar_acentos(pesquisa) in tirar_acentos(dados["genero"]):
+                encontrados[codigo]=dados
+
+        if not encontrados:
+            print(f"Nenhum livro encontrado para '{pesquisa}', tente novamente\n")
+            continue
+
+        #mostra os livros encontrados
+        print(f"\n{'Código':<8}{'Título':<32}{'Autor':<22}{'Género':<15}{'Preço':>8}{'Qtd':>6}")
+        print("-"*91)
+
+        for codigo, dados in encontrados.items():
+            print(f"{codigo:<8}{dados['titulo'][:30]:<32}{dados['autor'][:20]:<22}{dados['genero'][:13]:<15}{dados['preco']:>7.2f}€{dados['quantidade']:>6}")
+
+        print(f"\n{len(encontrados)} livro(s) encontrado(s)\n")
+        return encontrados
+
+def filtrar_preço(livros):
+    print("Selecionou: 4-Filtrar por preço\n")
+
+    #preco minimo e maximo que existem no ficheiro
+    preco_min=min(dados["preco"] for dados in livros.values())
+    preco_max=max(dados["preco"] for dados in livros.values())
+
+    print(f"Os precos vao de {preco_min:.2f}€ a {preco_max:.2f}€")
+    print("Pode deixar um dos limites vazio (carregue so no Enter) para nao o usar\n")
+
+    while True:
+        limite1=input("Preço minimo-->").strip().replace(",", ".")
+
+        #opção de ver o carrinho
+        if limite1.lower()=="c":
+            adicionar_carrinho("Vazio")
+            return
+
+        limite2=input("Preço maximo-->").strip().replace(",", ".")
+
+        if limite2.lower()=="c":
+            adicionar_carrinho("Vazio")
+            return
+
+        #ignora se nao escreveu nada nos dois
+        if not limite1 and not limite2:
+            print("Não escreveu nada, tente novamente\n")
+            continue
+
+        #converte os limites para numeros
+        try:
+            minimo=float(limite1) if limite1 else preco_min
+            maximo=float(limite2) if limite2 else preco_max
+        except ValueError:
+            print("Os precos têm de ser numeros, tente novamente\n")
+            continue
+
+        #garante que o minimo vem antes do maximo
+        if minimo>maximo:
+            print("O preço minimo tem de ser menor ou igual ao maximo, tente novamente\n")
+            continue
+
+        encontrados={}
+
+        #procura os livros cujo preco esta dentro dos limites
+        for codigo, dados in livros.items():
+            if minimo<=dados["preco"]<=maximo:
+                encontrados[codigo]=dados
+
+        if not encontrados:
+            print(f"Nenhum livro encontrado entre {minimo:.2f}€ e {maximo:.2f}€, tente novamente\n")
+            continue
+
+        #mostra os livros encontrados
+        print(f"\n{'Código':<8}{'Título':<32}{'Autor':<22}{'Género':<15}{'Preço':>8}{'Qtd':>6}")
+        print("-"*91)
+
+        for codigo, dados in encontrados.items():
+            print(f"{codigo:<8}{dados['titulo'][:30]:<32}{dados['autor'][:20]:<22}{dados['genero'][:13]:<15}{dados['preco']:>7.2f}€{dados['quantidade']:>6}")
+
+        print(f"\n{len(encontrados)} livro(s) encontrado(s)\n")
+        return encontrados
 
 def filtrar_alfabetiamente():
-    #Exemplo de alfabeto (caso precise de definir)
+    #Exemplo de alfabet
+     o (caso precise de definir)
     alfabeto = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"]
 
     while True:
