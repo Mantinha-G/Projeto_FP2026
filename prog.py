@@ -7,7 +7,6 @@ import unicodedata
 print("Bem vindo à livraria de tterminal\nA qualquer e dado momento da experiencia pode optar por ver o seu carrinho escrevendo a letra C no terminal\n")
 
 def main():
-    carro=["Vazio"]
     livros=abrir_separar()
 
     print("Total de livros carregados:", len(livros))
@@ -24,6 +23,7 @@ def main():
 
 
 def search_engine(livros):
+    carro=["Vazio"]
     while True:
         print(
             "Seguintes Opções de filtração(escolha o numero no inicio da opção para a escolher):\n"
@@ -41,7 +41,7 @@ def search_engine(livros):
             break
     
     if opção.lower()=="c":
-        adicionar_carrinho("Vazio")
+        adicionar_carrinho("Vazio", carro)
 
     elif opção=="1":
         filtrar_alfabetiamente()
@@ -72,7 +72,7 @@ def filtrar_autor(livros):
 
         #opção de ver o carrinho
         if pesquisa.lower()=="c":
-            adicionar_carrinho("Vazio")
+            adicionar_carrinho("Vazio", carro)
             return
 
         #ignora se nao escreveu nada
@@ -123,7 +123,7 @@ def filtrar_genero(livros):
 
         #opção de ver o carrinho
         if pesquisa.lower()=="c":
-            adicionar_carrinho("Vazio")
+            adicionar_carrinho("Vazio", carro)
             return
 
         #ignora se nao escreveu nada
@@ -133,7 +133,7 @@ def filtrar_genero(livros):
 
         encontrados={}
 
-        #procura os livros cujo genero contem o texto escrito
+        #procura os livros que o genero contem o texto escrito
         for codigo, dados in livros.items():
             if tirar_acentos(pesquisa) in tirar_acentos(dados["genero"]):
                 encontrados[codigo]=dados
@@ -167,13 +167,13 @@ def filtrar_preço(livros):
 
         #opção de ver o carrinho
         if limite1.lower()=="c":
-            adicionar_carrinho("Vazio")
+            adicionar_carrinho("Vazio", carro)
             return
 
         limite2=input("Preço maximo-->").strip().replace(",", ".")
 
         if limite2.lower()=="c":
-            adicionar_carrinho("Vazio")
+            adicionar_carrinho("Vazio", carro)
             return
 
         #ignora se nao escreveu nada nos dois
@@ -216,15 +216,14 @@ def filtrar_preço(livros):
         return encontrados
 
 def filtrar_alfabetiamente():
-    #Exemplo de alfabet
-     o (caso precise de definir)
-    alfabeto = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"]
+    filtrados={}
+    alfabeto=["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"]
 
     while True:
         print("Selecionou: 1-Filtrar Alfabeticamente\nDe entre este filtro tem as seguintes opções(todo o x e y é exemplo de letra):")
         print("1-Titulos da letra x à y\n2-Titulos que começam com a letra x")
 
-        opção = input("Opção escolhida-->")
+        opção=input("Opção escolhida-->")
         
         if opção not in {"1", "2", "c", "C"}:
             print("Opção inválida, tente novamente")
@@ -232,27 +231,30 @@ def filtrar_alfabetiamente():
             break
 
     if opção.lower()=="c":
-        adicionar_carrinho("Vazio")
+        adicionar_carrinho("Vazio", carro)
 
     elif opção=="1":
         while True:
             print("Selecionou: 1-Titulos da letra x à y\n")
-            letra1=input("Letra do inicio do limite-->")
-            letra2=input("Letra do fim do limite-->")
+            letra1=input("Letra do inicio do limite-->").lower()
+            letra2=input("Letra do fim do limite-->").lower()
         
-            #Correção da condição: verificar se ambas estão no alfabeto
+            #verificar se ambas estão no alfabeto
             if letra1 in alfabeto and letra2 in alfabeto:
                 print(f"A filtrar entre {letra1} e {letra2}...")
                 
-                #Exemplo de como percorrer o intervalo no alfabeto
                 id1=alfabeto.index(letra1)
                 id2=alfabeto.index(letra2)
                 
-                #Garantir que a ordem está correta
-                if idx1<=idx2:
+                #garantir que a ordem está correta
+                if id1<=id2:
                     letras_validas=alfabeto[id1:id2+1]
+                    #lógica aplicada para a opção 1
                     for letra in letras_validas:
-                        print(letra) #Aqui coloca a lógica para procurar os títulos
+                        titulo=dados.get('titulo', '')[:30]
+                        primeira_letra=titulo[0].lower()
+                        if primeira_letra == letra1:
+                            filtrados[codigo]=titulo
                     break
                 else:
                     print("A primeira letra tem de vir antes da segunda. Tente novamente")
@@ -262,12 +264,27 @@ def filtrar_alfabetiamente():
     else:
         while True:
             print("Selecionou: 2-Titulos que começam com a letra x\n")
-            letra1=input("Letra inicial do titulo-->")
-            letra1=letra1.upper()
+            letra1=input("Letra inicial do titulo-->").lower()
+
+            if letra1 in alfabeto:
+                for codigo, dados in encontrados.items():
+                    titulo=dados.get('titulo', '')[:30]
+                    if titulo and titulo[0].lower()==letra1:
+                        filtrados[codigo]=titulo
+                break
+
+            else:
+                print("Escreva uma letra válida")
+    
+    if len(filtrados)==0:
+        return "Nenhum resultado encontrado"
+    
+    else:
+        return filtrados
 
 
 
-def adicionar_carrinho(x):
+def adicionar_carrinho(x, carro):
     if "Vazio" in carro:
         carro.remove("Vazio")
 
