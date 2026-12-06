@@ -7,7 +7,7 @@ import unicodedata
 print("Bem vindo à livraria de tterminal\nA qualquer e dado momento da experiencia pode optar por ver o seu carrinho escrevendo a letra C no terminal\n")
 
 def main():
-    carro=["Vazio"]
+    carro=[]
     livros=abrir_separar()
 
     print("Total de livros carregados:", len(livros))
@@ -20,10 +20,9 @@ def main():
             print(f"Exemplo {codigo}:", livros[codigo])
             print()
 
-    search_engine(livros)
+    search_engine(livros, carro)
 
-
-def search_engine(livros):
+def search_engine(livros,carro):
     while True:
         print(
             "Seguintes Opções de filtração(escolha o numero no inicio da opção para a escolher):\n"
@@ -31,32 +30,94 @@ def search_engine(livros):
             "2-Filtrar por Autor\n"
             "3-Filtrar por genero\n"
             "4-Filtrar por preço\n"
-            "5-Filtrar por quantidade"
+            "5-Filtrar por quantidade\n"
+            "C-Ver carrinho\n"
+            "S-Sair"
         )
-        opção=input("Opção escolhida-->")
+        opção=input("Opção escolhida-->").strip().lower()
+        resultado=None
 
-        if opção not in {"1", "2", "3", "4", "5", "c", "C"}:
+        if opção not in {"1", "2", "3", "4", "5", "c", "s"}:
             print("Opção inválida, tente novamente")
-        else:
+
+        elif opção=="s":
             break
-    
-    if opção.lower()=="c":
-        adicionar_carrinho("Vazio")
 
-    elif opção=="1":
-        filtrar_alfabetiamente()
+        elif opção=="c":
+            ver_carrinho(carro)
 
-    elif opção=="2":
-        filtrar_autor(livros)
-    
-    elif opção=="3":
-        filtrar_genero(livros)
-    
-    elif opção=="4":
-        filtrar_preço(livros)
+        elif opção=="1":
+            resultado=filtrar_alfabetiamente(livros,carro)
 
-    else:
-        filtrar_quantidade()
+        elif opção=="2":
+            resultado=filtrar_autor(livros,carro)
+
+        elif opção=="3":
+            resultado=filtrar_genero(livros,carro)
+
+        elif opção=="4":
+            resultado=filtrar_preço(livros,carro)
+
+        else:
+            resultado=filtrar_quantidade(livros,carro)
+
+        #se numa funçao o utilizador escolheu sair
+        if resultado=="S":
+            break
+
+def ver_carrinho(carro):
+    print("\nCarrinho:")
+
+    if not carro:
+        print("Vazio\n")
+        return
+
+    for codigo, quantidade in carro:
+        print(f"{codigo} x{quantidade}")
+
+    print()
+
+
+def pedir_adicionar(livros, carro):
+    #pergunta se quer adicionar algum livro dos que foram mostrados
+    while True:
+        codigo=input("Código do livro a adicionar (Enter para voltar, C-carrinho, S-sair)-->").strip().upper()
+
+        if not codigo:
+            return None
+
+        if codigo=="C":
+            ver_carrinho(carro)
+            continue
+
+        if codigo=="S":
+            return "S"
+
+        if codigo not in livros:
+            print("Esse código não existe, tente novamente\n")
+            continue
+
+        quantidade=input("Quantidade-->").strip()
+
+        if not quantidade.isdigit() or int(quantidade)<=0:
+            print("A quantidade tem de ser um numero inteiro maior que 0\n")
+            continue
+
+        quantidade=int(quantidade)
+
+        #conta o que ja esta no carrinho deste livro
+        ja_no_carro=0
+
+        for item in carro:
+            if item[0]==codigo:
+                ja_no_carro+=item[1]
+
+        if ja_no_carro+quantidade>livros[codigo]["quantidade"]:
+            print(f"Só existem {livros[codigo]['quantidade']} em stock (ja tem {ja_no_carro} no carrinho)\n")
+            continue
+
+        carro.append([codigo, quantidade])
+        print(f"Adicionado: {livros[codigo]['titulo']} x{quantidade}\n")
 
 def tirar_acentos(texto):
     #passa para minusculas e tira os acentos para comparar "joao" com "João"
@@ -64,7 +125,7 @@ def tirar_acentos(texto):
     return "".join(c for c in texto if unicodedata.category(c)!="Mn")
 
 
-def filtrar_autor(livros):
+def filtrar_autor(livros,carro):
     print("Selecionou: 2-Filtrar por Autor\n")
 
     while True:
@@ -72,8 +133,10 @@ def filtrar_autor(livros):
 
         #opção de ver o carrinho
         if pesquisa.lower()=="c":
-            adicionar_carrinho("Vazio")
-            return
+            ver_carrinho(carro)
+            continue
+                if pesquisa.lower()=="s":
+            return "S"
 
         #ignora se nao escreveu nada
         if not pesquisa:
@@ -99,7 +162,7 @@ def filtrar_autor(livros):
             print(f"{codigo:<8}{dados['titulo'][:30]:<32}{dados['autor'][:20]:<22}{dados['genero'][:13]:<15}{dados['preco']:>7.2f}€{dados['quantidade']:>6}")
 
         print(f"\n{len(encontrados)} livro(s) encontrado(s)\n")
-        return encontrados
+        return pedir_adicionar(livros,carro)
 
 def filtrar_genero(livros):
     print("Selecionou: 3-Filtrar por genero\n")
@@ -123,14 +186,15 @@ def filtrar_genero(livros):
 
         #opção de ver o carrinho
         if pesquisa.lower()=="c":
-            adicionar_carrinho("Vazio")
-            return
+            ver_carrinho(carro)
+            continue
 
         #ignora se nao escreveu nada
         if not pesquisa:
             print("Não escreveu nada, tente novamente\n")
             continue
-
+                if pesquisa.lower()=="s":
+            return "S"
         encontrados={}
 
         #procura os livros cujo genero contem o texto escrito
@@ -167,14 +231,20 @@ def filtrar_preço(livros):
 
         #opção de ver o carrinho
         if limite1.lower()=="c":
-            adicionar_carrinho("Vazio")
-            return
+            ver_carrinho(carro)
+            continue
+        if limite1.lower()=="s":
+            return "S"
+        
+            
 
         limite2=input("Preço maximo-->").strip().replace(",", ".")
 
         if limite2.lower()=="c":
-            adicionar_carrinho("Vazio")
-            return
+            ver_carrinho(carro)
+            continue
+        if limite2.lower()=="s":
+            return "S"
 
         #ignora se nao escreveu nada nos dois
         if not limite1 and not limite2:
@@ -214,7 +284,78 @@ def filtrar_preço(livros):
 
         print(f"\n{len(encontrados)} livro(s) encontrado(s)\n")
         return encontrados
+    
+def filtrar_quantidade(livros, carro):
+    print("Selecionou: 5-Filtrar por quantidade\n")
 
+    #quantidade minima e maxima que existem no ficheiro
+    qtd_min=min(dados["quantidade"] for dados in livros.values())
+    qtd_max=max(dados["quantidade"] for dados in livros.values())
+
+    print(f"As quantidades vao de {qtd_min} a {qtd_max}")
+    print("Pode deixar um dos limites vazio (carregue so no Enter) para nao o usar\n")
+
+    while True:
+        limite1=input("Quantidade minima-->").strip()
+
+        #opções de carrinho e sair
+        if limite1.lower()=="c":
+            ver_carrinho(carro)
+            continue
+
+        if limite1.lower()=="s":
+            return "S"
+
+        limite2=input("Quantidade maxima-->").strip()
+
+        if limite2.lower()=="c":
+            ver_carrinho(carro)
+            continue
+
+        if limite2.lower()=="s":
+            return "S"
+
+        #ignora se nao escreveu nada nos dois
+        if not limite1 and not limite2:
+            print("Não escreveu nada, tente novamente\n")
+            continue
+
+        #converte os limites para numeros
+        try:
+            minimo=int(limite1) if limite1 else qtd_min
+            maximo=int(limite2) if limite2 else qtd_max
+        except ValueError:
+            print("As quantidades têm de ser numeros inteiros, tente novamente\n")
+            continue
+
+        #garante que o minimo vem antes do maximo
+        if minimo>maximo:
+            print("A quantidade minima tem de ser menor ou igual à maxima, tente novamente\n")
+            continue
+
+        encontrados={}
+
+        #procura os livros cuja quantidade esta dentro dos limites
+        for codigo, dados in livros.items():
+            if minimo<=dados["quantidade"]<=maximo:
+                encontrados[codigo]=dados
+
+        if not encontrados:
+            print(f"Nenhum livro encontrado entre {minimo} e {maximo} unidades, tente novamente\n")
+            continue
+
+        #mostra os livros encontrados
+        print(f"\n{'Código':<8}{'Título':<32}{'Autor':<22}{'Género':<15}{'Preço':>8}{'Qtd':>6}")
+        print("-"*91)
+
+        for codigo, dados in encontrados.items():
+            print(f"{codigo:<8}{dados['titulo'][:30]:<32}{dados['autor'][:20]:<22}{dados['genero'][:13]:<15}{dados['preco']:>7.2f}€{dados['quantidade']:>6}")
+
+        print(f"\n{len(encontrados)} livro(s) encontrado(s)\n")
+
+        #deixa adicionar ao carrinho e volta ao engine
+        return pedir_adicionar(livros, carro)
+    
 def filtrar_alfabetiamente():
     #Exemplo de alfabet
      o (caso precise de definir)
