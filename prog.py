@@ -5,13 +5,14 @@ from pathlib import Path
 import unicodedata
 
 print("Bem vindo à livraria de terminal\nA qualquer dado momento da experiencia pode optar por ver o seu carrinho escrevendo a letra C no terminal\n")
+print("Bem vindo à livraria de terminal\nA qualquer dado momento da experiencia pode optar por ver o seu carrinho escrevendo a letra C no terminal\n")
 
 def main():
     if len(sys.argv)>1:
         biblioteca=Path(sys.argv[1])
 
     else:
-        biblioteca=Path(__file__).resolve().parent/"livros.txt"
+        biblioteca=Path(__file__).resolve().parent / "livros.txt"
 
     try:
         livros=abrir_separar(biblioteca)
@@ -47,8 +48,8 @@ def main():
             "2-Adicionar livros ao carrinho\n"
             "3-Ver carrinho\n"
             "4-Pagar e emitir fatura\n"
-            "5-Terminar sessão e guardar stock\n"
-            "6-Surpreende-me (pode escrever surpresa)"
+            "5-Terminar e guardar stock\n"
+            "6-Surpreende-me (ou escreva surpresa)"
         )
         opção=input("Opção escolhida-->").strip()
 
@@ -75,7 +76,6 @@ def main():
         else:
             print("Opção inválida, tente novamente\n")
 
-
 def search_engine(livros, promocoes, carro):
     while True:
         print(
@@ -87,8 +87,7 @@ def search_engine(livros, promocoes, carro):
             "5-Filtrar por quantidade\n"
             "6-Ver lista completa"
         )
-        opção=input("Opção escolhida-->").strip().lower()
-        resultado=None
+        opção=input("Opção escolhida-->")
 
         if opção not in {"1", "2", "3", "4", "5", "6", "c", "C"}:
             print("Opção inválida, tente novamente")
@@ -168,7 +167,7 @@ def filtrar_autor(livros, promocoes, carro):
             print(f"{codigo:<8}{dados['titulo'][:30]:<32}{dados['autor'][:20]:<22}{dados['genero'][:13]:<15}{dados['preco']:>7.2f}€{dados['quantidade']:>6}")
 
         print(f"\n{len(encontrados)} livro(s) encontrado(s)\n")
-        return pedir_adicionar(livros,carro)
+        return encontrados
 
 def filtrar_genero(livros, promocoes, carro):
     print("Selecionou: 3-Filtrar por genero\n")
@@ -199,8 +198,7 @@ def filtrar_genero(livros, promocoes, carro):
         if not pesquisa:
             print("Não escreveu nada, tente novamente\n")
             continue
-                if pesquisa.lower()=="s":
-            return "S"
+
         encontrados={}
 
         #procura os livros que o genero contem o texto escrito
