@@ -87,7 +87,8 @@ def search_engine(livros, promocoes, carro):
             "5-Filtrar por quantidade\n"
             "6-Ver lista completa"
         )
-        opção=input("Opção escolhida-->")
+        opção=input("Opção escolhida-->").strip().lower()
+        resultado=None
 
         if opção not in {"1", "2", "3", "4", "5", "6", "c", "C"}:
             print("Opção inválida, tente novamente")
@@ -167,7 +168,7 @@ def filtrar_autor(livros, promocoes, carro):
             print(f"{codigo:<8}{dados['titulo'][:30]:<32}{dados['autor'][:20]:<22}{dados['genero'][:13]:<15}{dados['preco']:>7.2f}€{dados['quantidade']:>6}")
 
         print(f"\n{len(encontrados)} livro(s) encontrado(s)\n")
-        return encontrados
+        return pedir_adicionar(livros,carro)
 
 def filtrar_genero(livros, promocoes, carro):
     print("Selecionou: 3-Filtrar por genero\n")
@@ -198,7 +199,8 @@ def filtrar_genero(livros, promocoes, carro):
         if not pesquisa:
             print("Não escreveu nada, tente novamente\n")
             continue
-
+                if pesquisa.lower()=="s":
+            return "S"
         encontrados={}
 
         #procura os livros que o genero contem o texto escrito
